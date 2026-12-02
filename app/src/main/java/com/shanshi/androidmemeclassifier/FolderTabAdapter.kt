@@ -13,6 +13,8 @@ class FolderTabAdapter(
 
     var selectedUri: String? = null
 
+    var dimSelection = false
+
     class TabViewHolder(val binding: ItemFolderTabBinding) : RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TabViewHolder {
@@ -25,7 +27,7 @@ class FolderTabAdapter(
         val folder = folders[position]
         val textView = holder.binding.textTab
         textView.text = folder.name
-        textView.isSelected = folder.uri == selectedUri
+        textView.isSelected = !dimSelection && folder.uri == selectedUri
         holder.itemView.setOnClickListener {
             val currentPosition = holder.bindingAdapterPosition
             if (currentPosition != RecyclerView.NO_POSITION) {

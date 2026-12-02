@@ -18,6 +18,7 @@ import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
@@ -29,7 +30,6 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.color.MaterialColors
 import com.shanshi.androidmemeclassifier.databinding.DialogImageMetaBinding
 import com.shanshi.androidmemeclassifier.databinding.FragmentMainBinding
 import com.shanshi.androidmemeclassifier.db.AppDatabase
@@ -65,6 +65,9 @@ class MainFragment : Fragment() {
 
     private val openDocumentTree =
         registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+            if (_binding != null) {
+                binding.buttonAddFolder.isSelected = false
+            }
             if (uri != null) {
                 onFolderPicked(uri)
             }
@@ -138,6 +141,7 @@ class MainFragment : Fragment() {
         setupTabs()
         setupGrid()
         setupSearch()
+        updateSearchIconTint()
         viewModel.recordedPaths.observe(viewLifecycleOwner) { paths ->
             imageAdapter.recordedPaths = paths
             imageAdapter.notifyDataSetChanged()
@@ -146,6 +150,7 @@ class MainFragment : Fragment() {
             openDocumentTree.launch(null)
         }
         binding.buttonAddFolder.setOnClickListener {
+            binding.buttonAddFolder.isSelected = true
             openDocumentTree.launch(null)
         }
         binding.buttonSearch.setOnClickListener {
@@ -179,6 +184,7 @@ class MainFragment : Fragment() {
             }
         )
         tabAdapter.selectedUri = viewModel.selectedUri
+        tabAdapter.dimSelection = viewModel.searchMode
         binding.tabBar.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         binding.tabBar.adapter = tabAdapter
@@ -236,10 +242,14 @@ class MainFragment : Fragment() {
 
     private fun selectFolder(position: Int) {
         val folder = viewModel.folders.getOrNull(position) ?: return
-        if (viewModel.searchMode) {
+        val wasSearchMode = viewModel.searchMode
+        if (wasSearchMode) {
             exitSearchMode()
         }
         if (folder.uri == viewModel.selectedUri) {
+            if (wasSearchMode) {
+                refreshCurrentFolder()
+            }
             return
         }
         viewModel.selectedUri = folder.uri
@@ -399,6 +409,8 @@ class MainFragment : Fragment() {
 
     private fun enterSearchMode() {
         viewModel.searchMode = true
+        tabAdapter.dimSelection = true
+        tabAdapter.notifyDataSetChanged()
         binding.searchContainer.visibility = View.VISIBLE
         binding.recyclerImages.visibility = View.GONE
         binding.progressLoading.visibility = View.GONE
@@ -417,6 +429,8 @@ class MainFragment : Fragment() {
 
     private fun exitSearchMode() {
         viewModel.searchMode = false
+        tabAdapter.dimSelection = false
+        tabAdapter.notifyDataSetChanged()
         binding.searchContainer.visibility = View.GONE
         binding.recyclerImages.visibility = View.VISIBLE
         updateSearchIconTint()
@@ -425,14 +439,16 @@ class MainFragment : Fragment() {
     }
 
     private fun updateSearchIconTint() {
-        val colorAttr =
-            if (viewModel.searchMode) {
-                com.google.android.material.R.attr.colorPrimary
+        val active = viewModel.searchMode
+        binding.buttonSearch.isSelected = active
+        val colorRes =
+            if (active) {
+                R.color.meme_icon_on_active
             } else {
-                com.google.android.material.R.attr.colorOnSurfaceVariant
+                R.color.meme_icon_on_inactive
             }
         binding.buttonSearch.imageTintList =
-            ColorStateList.valueOf(MaterialColors.getColor(binding.buttonSearch, colorAttr))
+            ColorStateList.valueOf(ContextCompat.getColor(requireContext(), colorRes))
     }
 
     private fun confirmDeleteFolder(folder: Folder) {

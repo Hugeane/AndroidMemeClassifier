@@ -2,4 +2,9 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="meme_tab_inactive">#FCE4EC</color>
+    <color name="meme_tab_active">#EC407A</color>
+    <color name="meme_icon_on_inactive">#AD1457</color>
+    <color name="meme_icon_on_active">#FFFFFF</color>
+    <color name="meme_tab_text_inactive">#880E4F</color>
 </resources>

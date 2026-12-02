@@ -12,4 +12,5 @@
     android:minWidth="44dp"
     android:paddingStart="14dp"
     android:paddingEnd="14dp"
+    android:textColor="@color/tab_text"
     android:textSize="14sp" />
